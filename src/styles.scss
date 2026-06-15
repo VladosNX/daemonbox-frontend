@@ -1,7 +1,9 @@
 body, html {
     padding: 0;
     margin: 0;
+    font-family: system-ui;
 }
+
 
 * {
     box-sizing: border-box;
@@ -15,7 +17,6 @@ body, html {
   gap: 12px;
   background: #0b0f17;
   color: #e5e7eb;
-  font-family: system-ui;
 }
 
 .sidebar {

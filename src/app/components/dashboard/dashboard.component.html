@@ -22,14 +22,6 @@
         </svg>
         Services
       </a>
-
-      <a class="nav-item" routerLink="/power" routerLinkActive="active">
-        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-          <path d="M18.36 6.64a9 9 0 1 1-12.73 0"/>
-          <line x1="12" y1="2" x2="12" y2="12"/>
-        </svg>
-        Power
-      </a>
     </nav>
 
     <div class="sidebar-footer">
@@ -81,5 +73,51 @@
 
       </div>
     }
+
+    <h3 class="section-title">Power Control</h3>
+    <div class="power-actions">
+      <div class="action-card shutdown" (click)="confirmShutdown()">
+        <svg class="action-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+          <path d="M18.36 6.64a9 9 0 1 1-12.73 0"/>
+          <line x1="12" y1="2" x2="12" y2="12"/>
+        </svg>
+        <div>
+          <div class="action-title">Shutdown</div>
+          <div class="action-desc">Power off the system</div>
+        </div>
+      </div>
+
+      <div class="action-card reboot" (click)="confirmReboot()">
+        <svg class="action-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+          <polyline points="23 4 23 10 17 10"/>
+          <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/>
+        </svg>
+        <div>
+          <div class="action-title">Reboot</div>
+          <div class="action-desc">Restart the system</div>
+        </div>
+      </div>
+    </div>
   </main>
 </div>
+
+@if (showShutdownDialog()) {
+  <app-confirm-dialog
+    title="Shutdown System"
+    message="Are you sure you want to shut down the system?"
+    confirmLabel="Shutdown"
+    (confirmed)="onShutdownConfirm()"
+    (cancelled)="showShutdownDialog.set(false)"
+  />
+}
+
+@if (showRebootDialog()) {
+  <app-confirm-dialog
+    title="Reboot System"
+    message="Are you sure you want to restart the system?"
+    confirmLabel="Reboot"
+    confirmClass="primary"
+    (confirmed)="onRebootConfirm()"
+    (cancelled)="showRebootDialog.set(false)"
+  />
+}

@@ -26,3 +26,65 @@
 .hot {
   color: #ef4444;
 }
+
+/* ── Power actions ─────────────────────────────────────────── */
+.section-title {
+  margin: 28px 0 14px;
+  font-size: 16px;
+  font-weight: 600;
+  color: #e5e7eb;
+}
+
+.power-actions {
+  display: flex;
+  gap: 12px;
+}
+
+.action-card {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex: 1 1 220px;
+  max-width: 320px;
+  background: rgba(255,255,255,0.06);
+  border: 1px solid rgba(255,255,255,0.08);
+  padding: 16px;
+  border-radius: 12px;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.action-card:hover {
+  border-color: rgba(255,255,255,0.18);
+}
+
+.action-card.shutdown:hover {
+  background: rgba(239, 68, 68, 0.08);
+  border-color: rgba(239, 68, 68, 0.25);
+}
+
+.action-card.reboot:hover {
+  background: rgba(59, 130, 246, 0.08);
+  border-color: rgba(59, 130, 246, 0.25);
+}
+
+.action-icon {
+  width: 36px;
+  height: 36px;
+  flex-shrink: 0;
+}
+
+.shutdown .action-icon { color: #ef4444; }
+.reboot   .action-icon { color: #60a5fa; }
+
+.action-title {
+  font-size: 15px;
+  font-weight: 600;
+  color: #e5e7eb;
+}
+
+.action-desc {
+  font-size: 12px;
+  color: #9ca3af;
+  margin-top: 2px;
+}
