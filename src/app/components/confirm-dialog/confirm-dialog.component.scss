@@ -112,3 +112,32 @@
     transform: translate(-50%, -50%);
   }
 }
+
+/* ── Mobile ───────────────────────────────────────────────── */
+@media (max-width: 768px) {
+  .dialog {
+    min-width: 0;
+    max-width: calc(100vw - 32px);
+    width: calc(100vw - 32px);
+  }
+}
+
+@media (max-width: 420px) {
+  .dialog {
+    max-width: calc(100vw - 16px);
+    width: calc(100vw - 16px);
+    border-radius: 10px;
+  }
+
+  .dialog-header {
+    padding: 16px 16px 0;
+  }
+
+  .dialog-body {
+    padding: 10px 16px 16px;
+  }
+
+  .dialog-footer {
+    padding: 0 16px 16px;
+  }
+}

@@ -88,3 +88,25 @@
   color: #9ca3af;
   margin-top: 2px;
 }
+
+/* ── Mobile ───────────────────────────────────────────────── */
+@media (max-width: 768px) {
+  .power-actions {
+    flex-direction: column;
+  }
+
+  .action-card {
+    flex: 1 1 auto;
+    max-width: 100%;
+  }
+}
+
+@media (max-width: 420px) {
+  .grid {
+    grid-template-columns: 1fr;
+  }
+
+  .value {
+    font-size: 18px;
+  }
+}

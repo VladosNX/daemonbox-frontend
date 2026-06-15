@@ -4,7 +4,6 @@ body, html {
     font-family: system-ui;
 }
 
-
 * {
     box-sizing: border-box;
 }
@@ -105,4 +104,125 @@ body, html {
   font-size: 20px;
   font-weight: 700;
   margin: 0 0 16px;
+}
+
+/* ── Mobile: sidebar → bottom nav bar ── */
+@media (max-width: 768px) {
+  .dashboard-layout {
+    flex-direction: column;
+    padding: 8px;
+    gap: 8px;
+    min-height: 100dvh;
+    padding-bottom: 0;
+  }
+
+  .sidebar {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    width: 100%;
+    flex-direction: row;
+    align-items: stretch;
+    border-radius: 0;
+    border: none;
+    border-top: 1px solid rgba(255,255,255,0.08);
+    z-index: 100;
+    padding: 0 env(safe-area-inset-right, 0) env(safe-area-inset-bottom, 0) env(safe-area-inset-left, 0);
+    height: 60px;
+  }
+
+  .sidebar-header {
+    display: none;
+  }
+
+  .sidebar-footer {
+    padding: 0;
+    border-top: none;
+    display: flex;
+    align-items: stretch;
+  }
+
+  .sidebar-footer .nav-item {
+    height: 100%;
+    padding: 0 14px;
+    border-radius: 0;
+    margin-top: 0;
+    min-width: 52px;
+    justify-content: center;
+  }
+
+  .nav {
+    flex-direction: row;
+    padding: 0;
+    gap: 0;
+    flex: 1;
+    align-items: stretch;
+  }
+
+  .nav-item {
+    flex: 1;
+    flex-direction: column;
+    gap: 3px;
+    padding: 8px 4px;
+    border-radius: 0;
+    font-size: 10px;
+    justify-content: center;
+    text-align: center;
+    min-width: 0;
+  }
+
+  .nav-item.active {
+    background: rgba(59,130,246,0.12);
+    color: #60a5fa;
+  }
+
+  .nav-item.logout:hover {
+    background: rgba(239,68,68,0.1);
+    color: #f87171;
+  }
+
+  .icon {
+    width: 22px;
+    height: 22px;
+  }
+
+  .main-content {
+    border-radius: 8px;
+    padding: 16px;
+    padding-bottom: 76px;
+    margin-bottom: 0;
+  }
+
+  .main-content h2 {
+    font-size: 17px;
+    margin-bottom: 12px;
+  }
+}
+
+/* ── Very small screens: tighter spacing ── */
+@media (max-width: 420px) {
+  .dashboard-layout {
+    padding: 4px;
+    gap: 4px;
+  }
+
+  .main-content {
+    padding: 12px;
+    padding-bottom: 68px;
+  }
+
+  .nav-item {
+    font-size: 9px;
+    padding: 6px 2px;
+  }
+
+  .icon {
+    width: 20px;
+    height: 20px;
+  }
+
+  .sidebar {
+    height: 54px;
+  }
 }

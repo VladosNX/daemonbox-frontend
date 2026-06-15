@@ -196,6 +196,11 @@
   min-width: 0;
 }
 
+.service-info > div {
+  min-width: 0;
+  overflow: hidden;
+}
+
 .service-name {
   font-weight: 600;
   font-size: 15px;
@@ -208,7 +213,7 @@
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  max-width: 340px;
+  max-width: 100%;
 }
 
 /* ── Status ───────────────────────────────────────────────── */
@@ -484,4 +489,35 @@
 
 :host .main-content::-webkit-scrollbar-thumb:hover {
   background: rgba(255, 255, 255, 0.14);
+}
+
+/* ── Mobile ───────────────────────────────────────────────── */
+@media (max-width: 768px) {
+  .service-card {
+    flex: 1 1 100%;
+  }
+
+  .service-desc {
+    max-width: 100%;
+  }
+
+  .service-actions {
+    flex-wrap: wrap;
+  }
+
+  .search-input {
+    font-size: 16px; /* prevent iOS zoom on focus */
+  }
+}
+
+@media (max-width: 420px) {
+  .header-bar {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+  }
+
+  .refresh-btn {
+    justify-content: center;
+  }
 }
