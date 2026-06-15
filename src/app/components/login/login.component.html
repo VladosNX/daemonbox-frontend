@@ -1,0 +1,20 @@
+<div class="card">
+  <div class="title">Daemonbox</div>
+  <div class="subtitle">
+    <span class="dot"></span>
+    Raspberry Pi control system
+  </div>
+
+  @if (error()) {
+    <div class="error-msg">{{ error() }}</div>
+  }
+
+  <input [(ngModel)]="username" placeholder="Username" />
+  <input [(ngModel)]="password" type="password" placeholder="Password" (keyup.enter)="login()" />
+
+  <button (click)="login()" [disabled]="loading">Sign in</button>
+
+  <div class="footer">
+    Local control panel &bull; secure session required
+  </div>
+</div>

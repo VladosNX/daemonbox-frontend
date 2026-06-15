@@ -1,8 +1,8 @@
 import { Injectable } from '@angular/core';
 import { BehaviorSubject, Observable } from 'rxjs';
 import { map, tap } from 'rxjs/operators';
-import { ApiClient } from '../api/api-client';
-import { LoginResponse, User } from '../../shared/models';
+import { ApiService } from './api.service';
+import { LoginResponse, User } from '../models/api.types';
 
 @Injectable({ providedIn: 'root' })
 export class AuthService {
@@ -12,7 +12,7 @@ export class AuthService {
 
   auth$ = this.authState.asObservable();
 
-  constructor(private api: ApiClient) {}
+  constructor(private api: ApiService) {}
 
   login(username: string, password: string) {
     return this.api.post<LoginResponse>('/auth/login', {

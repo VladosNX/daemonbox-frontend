@@ -1,5 +1,3 @@
-import { ApiResponse } from '../core/api/api-client';
-
 // ─── Auth ─────────────────────────────────────────────────────
 export interface LoginRequest {
   username: string;

@@ -1,10 +1,10 @@
 import { Routes } from '@angular/router';
 
-import { LoginComponent } from './features/auth/login.component';
-import { DashboardComponent } from './features/dashboard/dashboard.component';
-import { SystemdComponent } from './features/systemd/systemd.component';
-import { PowerComponent } from './features/power/power.component';
-import { AuthGuard } from './core/guards/auth.guard';
+import { LoginComponent } from './components/login/login.component';
+import { DashboardComponent } from './components/dashboard/dashboard.component';
+import { SystemdComponent } from './components/systemd/systemd.component';
+import { PowerComponent } from './components/power/power.component';
+import { AuthGuard } from './guards/auth.guard';
 
 export const routes: Routes = [
   { path: 'login', component: LoginComponent },

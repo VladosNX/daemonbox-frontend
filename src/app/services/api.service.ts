@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { map } from 'rxjs/operators';
-import { environment } from '../../../environments/environment';
+import { environment } from '../../environments/environment';
 
 export interface ApiResponse<T> {
   success: boolean;
@@ -10,13 +10,12 @@ export interface ApiResponse<T> {
 }
 
 @Injectable({ providedIn: 'root' })
-export class ApiClient {
+export class ApiService {
   private baseUrl = environment.baseUrl;
 
   constructor(private http: HttpClient) {}
 
   private url(path: string): string {
-    // ensures no double slashes
     return `${this.baseUrl}${path.startsWith('/') ? path : '/' + path}`;
   }
 

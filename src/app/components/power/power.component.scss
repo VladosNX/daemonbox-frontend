@@ -1,0 +1,50 @@
+.power-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 12px;
+}
+
+.power-card {
+  background: rgba(255,255,255,0.06);
+  border: 1px solid rgba(255,255,255,0.08);
+  padding: 24px;
+  border-radius: 12px;
+  text-align: center;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.power-card:hover {
+  background: rgba(255,255,255,0.1);
+  transform: translateY(-2px);
+}
+
+.power-card.shutdown:hover {
+  border-color: rgba(239,68,68,0.3);
+  background: rgba(239,68,68,0.06);
+}
+
+.power-card.reboot:hover {
+  border-color: rgba(59,130,246,0.3);
+  background: rgba(59,130,246,0.06);
+}
+
+.power-card .card-icon {
+  width: 40px;
+  height: 40px;
+  margin-bottom: 12px;
+}
+
+.power-card .card-icon.shutdown-icon { color: #ef4444; }
+.power-card .card-icon.reboot-icon { color: #60a5fa; }
+
+.power-card .card-title {
+  font-size: 16px;
+  font-weight: 600;
+  margin-bottom: 4px;
+}
+
+.power-card .card-desc {
+  font-size: 13px;
+  color: #9ca3af;
+}

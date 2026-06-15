@@ -1,11 +1,11 @@
 import { Injectable } from '@angular/core';
 import { map } from 'rxjs/operators';
-import { ApiClient } from '../../core/api/api-client';
-import { SystemdService, ServiceActionResponse } from '../../shared/models';
+import { ApiService } from './api.service';
+import { SystemdService, ServiceActionResponse } from '../models/api.types';
 
 @Injectable({ providedIn: 'root' })
 export class SystemdServiceApi {
-  constructor(private api: ApiClient) {}
+  constructor(private api: ApiService) {}
 
   list() {
     return this.api.get<{ services: SystemdService[] }>('/systemd/services')

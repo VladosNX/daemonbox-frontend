@@ -1,9 +1,9 @@
 import { Injectable } from '@angular/core';
-import { ApiClient } from '../../core/api/api-client';
+import { ApiService } from './api.service';
 
 @Injectable({ providedIn: 'root' })
 export class PowerService {
-  constructor(private api: ApiClient) {}
+  constructor(private api: ApiService) {}
 
   shutdown() {
     return this.api.post('/power/shutdown');
