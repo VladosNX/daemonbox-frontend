@@ -1,0 +1,776 @@
+openapi: 3.0.3
+info:
+  title: DaemonBox API
+  description: API for system management including authentication, systemd services, power control, and system metrics
+  version: 1.0.0
+  contact:
+    name: DaemonBox Team
+
+servers:
+  - url: /api/v1
+    description: API v1 base path
+
+tags:
+  - name: Authentication
+    description: User authentication and token management
+  - name: Systemd
+    description: Systemd service management
+  - name: Power
+    description: System power control
+  - name: Metrics
+    description: System performance metrics
+
+paths:
+  /auth/login:
+    post:
+      tags:
+        - Authentication
+      summary: Authenticate user and get access token
+      description: Login with username and password to receive an API token
+      operationId: auth_login
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LoginRequest'
+      responses:
+        '200':
+          description: Login successful
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/SuccessResponse'
+                  - type: object
+                    properties:
+                      data:
+                        $ref: '#/components/schemas/LoginResponse'
+        '401':
+          $ref: '#/components/responses/UnauthorizedError'
+
+  /auth/logout:
+    post:
+      tags:
+        - Authentication
+      summary: Logout and revoke current token
+      description: Invalidates the current API token
+      operationId: auth_logout
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          description: Logout successful
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/SuccessResponse'
+                  - type: object
+                    properties:
+                      data:
+                        type: object
+                        properties:
+                          message:
+                            type: string
+                            example: Logged out successfully
+        '401':
+          $ref: '#/components/responses/UnauthorizedError'
+
+  /auth/me:
+    get:
+      tags:
+        - Authentication
+      summary: Get current authenticated user
+      description: Returns the currently authenticated user's information
+      operationId: auth_me
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          description: Current user information
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/SuccessResponse'
+                  - type: object
+                    properties:
+                      data:
+                        type: object
+                        properties:
+                          user:
+                            $ref: '#/components/schemas/User'
+        '401':
+          $ref: '#/components/responses/UnauthorizedError'
+
+  /systemd/services:
+    get:
+      tags:
+        - Systemd
+      summary: List all systemd services
+      description: Returns a list of all systemd services with their status
+      operationId: systemd_services_list
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          description: List of services
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/SuccessResponse'
+                  - type: object
+                    properties:
+                      data:
+                        type: object
+                        properties:
+                          services:
+                            type: array
+                            items:
+                              $ref: '#/components/schemas/SystemdService'
+        '401':
+          $ref: '#/components/responses/UnauthorizedError'
+        '500':
+          $ref: '#/components/responses/SystemdError'
+
+  /systemd/services/{name}/start:
+    post:
+      tags:
+        - Systemd
+      summary: Start a systemd service
+      description: Starts the specified systemd service by name
+      operationId: systemd_service_start
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: name
+          in: path
+          required: true
+          description: Service name (alphanumeric, @, ., _, -)
+          schema:
+            type: string
+            pattern: '^[a-zA-Z0-9@._\-]+$'
+          example: nginx.service
+      responses:
+        '200':
+          description: Service started successfully
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/SuccessResponse'
+                  - type: object
+                    properties:
+                      data:
+                        $ref: '#/components/schemas/ServiceActionResponse'
+        '400':
+          $ref: '#/components/responses/InvalidServiceNameError'
+        '401':
+          $ref: '#/components/responses/UnauthorizedError'
+        '500':
+          $ref: '#/components/responses/SystemdError'
+
+  /systemd/services/{name}/stop:
+    post:
+      tags:
+        - Systemd
+      summary: Stop a systemd service
+      description: Stops the specified systemd service by name
+      operationId: systemd_service_stop
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: name
+          in: path
+          required: true
+          description: Service name (alphanumeric, @, ., _, -)
+          schema:
+            type: string
+            pattern: '^[a-zA-Z0-9@._\-]+$'
+          example: nginx.service
+      responses:
+        '200':
+          description: Service stopped successfully
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/SuccessResponse'
+                  - type: object
+                    properties:
+                      data:
+                        $ref: '#/components/schemas/ServiceActionResponse'
+        '400':
+          $ref: '#/components/responses/InvalidServiceNameError'
+        '401':
+          $ref: '#/components/responses/UnauthorizedError'
+        '500':
+          $ref: '#/components/responses/SystemdError'
+
+  /systemd/services/{name}/restart:
+    post:
+      tags:
+        - Systemd
+      summary: Restart a systemd service
+      description: Restarts the specified systemd service by name
+      operationId: systemd_service_restart
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: name
+          in: path
+          required: true
+          description: Service name (alphanumeric, @, ., _, -)
+          schema:
+            type: string
+            pattern: '^[a-zA-Z0-9@._\-]+$'
+          example: nginx.service
+      responses:
+        '200':
+          description: Service restarted successfully
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/SuccessResponse'
+                  - type: object
+                    properties:
+                      data:
+                        $ref: '#/components/schemas/ServiceActionResponse'
+        '400':
+          $ref: '#/components/responses/InvalidServiceNameError'
+        '401':
+          $ref: '#/components/responses/UnauthorizedError'
+        '500':
+          $ref: '#/components/responses/SystemdError'
+
+  /systemd/services/{name}/enable:
+    post:
+      tags:
+        - Systemd
+      summary: Enable a systemd service
+      description: Enables the specified systemd service to start at boot
+      operationId: systemd_service_enable
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: name
+          in: path
+          required: true
+          description: Service name (alphanumeric, @, ., _, -)
+          schema:
+            type: string
+            pattern: '^[a-zA-Z0-9@._\-]+$'
+          example: nginx.service
+      responses:
+        '200':
+          description: Service enabled successfully
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/SuccessResponse'
+                  - type: object
+                    properties:
+                      data:
+                        $ref: '#/components/schemas/ServiceActionResponse'
+        '400':
+          $ref: '#/components/responses/InvalidServiceNameError'
+        '401':
+          $ref: '#/components/responses/UnauthorizedError'
+        '500':
+          $ref: '#/components/responses/SystemdError'
+
+  /systemd/services/{name}/disable:
+    post:
+      tags:
+        - Systemd
+      summary: Disable a systemd service
+      description: Disables the specified systemd service from starting at boot
+      operationId: systemd_service_disable
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: name
+          in: path
+          required: true
+          description: Service name (alphanumeric, @, ., _, -)
+          schema:
+            type: string
+            pattern: '^[a-zA-Z0-9@._\-]+$'
+          example: nginx.service
+      responses:
+        '200':
+          description: Service disabled successfully
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/SuccessResponse'
+                  - type: object
+                    properties:
+                      data:
+                        $ref: '#/components/schemas/ServiceActionResponse'
+        '400':
+          $ref: '#/components/responses/InvalidServiceNameError'
+        '401':
+          $ref: '#/components/responses/UnauthorizedError'
+        '500':
+          $ref: '#/components/responses/SystemdError'
+
+  /power/shutdown:
+    post:
+      tags:
+        - Power
+      summary: Shutdown the system
+      description: Initiates system shutdown
+      operationId: power_shutdown
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          description: Shutdown initiated
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/SuccessResponse'
+                  - type: object
+                    properties:
+                      data:
+                        type: object
+                        properties:
+                          action:
+                            type: string
+                            example: shutdown
+        '401':
+          $ref: '#/components/responses/UnauthorizedError'
+        '500':
+          $ref: '#/components/responses/PowerError'
+
+  /power/reboot:
+    post:
+      tags:
+        - Power
+      summary: Reboot the system
+      description: Initiates system reboot
+      operationId: power_reboot
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          description: Reboot initiated
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/SuccessResponse'
+                  - type: object
+                    properties:
+                      data:
+                        type: object
+                        properties:
+                          action:
+                            type: string
+                            example: reboot
+        '401':
+          $ref: '#/components/responses/UnauthorizedError'
+        '500':
+          $ref: '#/components/responses/PowerError'
+
+  /metrics:
+    get:
+      tags:
+        - Metrics
+      summary: Get system metrics
+      description: Returns comprehensive system metrics including CPU, memory, disk, and temperature
+      operationId: metrics
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          description: System metrics
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/SuccessResponse'
+                  - type: object
+                    properties:
+                      data:
+                        $ref: '#/components/schemas/Metrics'
+        '401':
+          $ref: '#/components/responses/UnauthorizedError'
+        '500':
+          $ref: '#/components/responses/InternalError'
+
+components:
+  securitySchemes:
+    BearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: API Token
+      description: API token obtained from /auth/login
+
+  schemas:
+    LoginRequest:
+      type: object
+      required:
+        - username
+        - password
+      properties:
+        username:
+          type: string
+          minLength: 1
+          maxLength: 180
+          description: Username for authentication
+          example: admin
+        password:
+          type: string
+          minLength: 1
+          maxLength: 255
+          description: Password for authentication
+          format: password
+          example: password123
+
+    LoginResponse:
+      type: object
+      properties:
+        token:
+          type: string
+          description: API access token
+          example: abc123def456...
+        user:
+          $ref: '#/components/schemas/User'
+        expiresAt:
+          type: string
+          format: date-time
+          nullable: true
+          description: Token expiration timestamp (null if never expires)
+          example: '2024-01-15T12:00:00+00:00'
+
+    User:
+      type: object
+      properties:
+        id:
+          type: integer
+          nullable: true
+          description: User ID
+          example: 1
+        username:
+          type: string
+          description: Username
+          example: admin
+        role:
+          type: string
+          description: User role
+          example: ROLE_ADMIN
+        createdAt:
+          type: string
+          format: date-time
+          description: Account creation timestamp
+          example: '2024-01-01T12:00:00+00:00'
+
+    SystemdService:
+      type: object
+      properties:
+        name:
+          type: string
+          description: Service name
+          example: nginx.service
+        load:
+          type: string
+          description: Load state
+          example: loaded
+        active:
+          type: string
+          description: Active state
+          example: active
+        sub:
+          type: string
+          description: Sub state
+          example: running
+        description:
+          type: string
+          description: Service description
+          example: A high performance web server and a reverse proxy server
+
+    ServiceActionResponse:
+      type: object
+      properties:
+        name:
+          type: string
+          description: Service name
+          example: nginx.service
+        action:
+          type: string
+          description: Action performed
+          enum: [start, stop, restart, enable, disable]
+          example: start
+
+    Metrics:
+      type: object
+      properties:
+        cpu:
+          $ref: '#/components/schemas/CpuMetrics'
+        memory:
+          $ref: '#/components/schemas/MemoryMetrics'
+        disk:
+          $ref: '#/components/schemas/DiskMetrics'
+        temperature:
+          $ref: '#/components/schemas/TemperatureMetrics'
+
+    CpuMetrics:
+      type: object
+      properties:
+        usagePercent:
+          type: number
+          format: float
+          description: CPU usage percentage
+          example: 45.2
+        loadAverage:
+          type: object
+          properties:
+            1:
+              type: number
+              format: float
+              description: 1-minute load average
+              example: 0.75
+            5:
+              type: number
+              format: float
+              description: 5-minute load average
+              example: 0.52
+            15:
+              type: number
+              format: float
+              description: 15-minute load average
+              example: 0.48
+
+    MemoryMetrics:
+      type: object
+      properties:
+        totalBytes:
+          type: integer
+          description: Total memory in bytes
+          example: 8589934592
+        usedBytes:
+          type: integer
+          description: Used memory in bytes
+          example: 4294967296
+        availableBytes:
+          type: integer
+          description: Available memory in bytes
+          example: 4294967296
+        usagePercent:
+          type: number
+          format: float
+          description: Memory usage percentage
+          example: 50.0
+
+    DiskMetrics:
+      type: object
+      properties:
+        totalBytes:
+          type: integer
+          description: Total disk space in bytes
+          example: 32000000000
+        usedBytes:
+          type: integer
+          description: Used disk space in bytes
+          example: 16000000000
+        availableBytes:
+          type: integer
+          description: Available disk space in bytes
+          example: 16000000000
+        usagePercent:
+          type: number
+          format: float
+          description: Disk usage percentage
+          example: 50.0
+        mountPoint:
+          type: string
+          description: Mount point path
+          example: /
+
+    TemperatureMetrics:
+      type: object
+      properties:
+        celsius:
+          type: number
+          format: float
+          nullable: true
+          description: Temperature in Celsius (null if unavailable)
+          example: 45.5
+        source:
+          type: string
+          description: Temperature data source
+          example: vcgencmd
+
+    SuccessResponse:
+      type: object
+      properties:
+        success:
+          type: boolean
+          description: Indicates if the request was successful
+          example: true
+        data:
+          description: Response data (varies by endpoint)
+
+    ErrorResponse:
+      type: object
+      properties:
+        success:
+          type: boolean
+          description: Indicates if the request was successful
+          example: false
+        error:
+          type: object
+          properties:
+            code:
+              type: string
+              description: Error code
+              example: INVALID_CREDENTIALS
+            message:
+              type: string
+              description: Human-readable error message
+              example: Invalid username or password
+
+  responses:
+    UnauthorizedError:
+      description: Authentication required or invalid credentials
+      content:
+        application/json:
+          schema:
+            allOf:
+              - $ref: '#/components/schemas/ErrorResponse'
+              - type: object
+                properties:
+                  error:
+                    type: object
+                    properties:
+                      code:
+                        example: UNAUTHORIZED
+                      message:
+                        example: Authentication required
+          example:
+            success: false
+            error:
+              code: UNAUTHORIZED
+              message: Authentication required
+
+    InvalidServiceNameError:
+      description: Invalid service name format
+      content:
+        application/json:
+          schema:
+            allOf:
+              - $ref: '#/components/schemas/ErrorResponse'
+              - type: object
+                properties:
+                  error:
+                    type: object
+                    properties:
+                      code:
+                        example: INVALID_SERVICE_NAME
+                      message:
+                        example: Invalid service name
+          example:
+            success: false
+            error:
+              code: INVALID_SERVICE_NAME
+              message: Invalid service name
+
+    ValidationError:
+      description: Validation failed for request payload
+      content:
+        application/json:
+          schema:
+            allOf:
+              - $ref: '#/components/schemas/ErrorResponse'
+              - type: object
+                properties:
+                  error:
+                    type: object
+                    properties:
+                      code:
+                        example: VALIDATION_ERROR
+                      message:
+                        example: This value should not be blank.
+          example:
+            success: false
+            error:
+              code: VALIDATION_ERROR
+              message: This value should not be blank.
+
+    SystemdError:
+      description: Systemd command failed
+      content:
+        application/json:
+          schema:
+            allOf:
+              - $ref: '#/components/schemas/ErrorResponse'
+              - type: object
+                properties:
+                  error:
+                    type: object
+                    properties:
+                      code:
+                        example: SYSTEMD_ERROR
+                      message:
+                        example: Systemd command failed
+          example:
+            success: false
+            error:
+              code: SYSTEMD_ERROR
+              message: Systemd command failed
+
+    PowerError:
+      description: Power command failed
+      content:
+        application/json:
+          schema:
+            allOf:
+              - $ref: '#/components/schemas/ErrorResponse'
+              - type: object
+                properties:
+                  error:
+                    type: object
+                    properties:
+                      code:
+                        example: POWER_ERROR
+                      message:
+                        example: Power command failed
+          example:
+            success: false
+            error:
+              code: POWER_ERROR
+              message: Power command failed
+
+    InternalError:
+      description: Unexpected internal error
+      content:
+        application/json:
+          schema:
+            allOf:
+              - $ref: '#/components/schemas/ErrorResponse'
+              - type: object
+                properties:
+                  error:
+                    type: object
+                    properties:
+                      code:
+                        example: INTERNAL_ERROR
+                      message:
+                        example: An unexpected error occurred
+          example:
+            success: false
+            error:
+              code: INTERNAL_ERROR
+              message: An unexpected error occurred
+
+security:
+  - BearerAuth: []

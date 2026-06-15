@@ -6,3 +6,102 @@ body, html {
 * {
     box-sizing: border-box;
 }
+
+/* ── Shared layout & sidebar ── */
+.dashboard-layout {
+  display: flex;
+  min-height: 100vh;
+  padding: 12px;
+  gap: 12px;
+  background: #0b0f17;
+  color: #e5e7eb;
+  font-family: system-ui;
+}
+
+.sidebar {
+  width: 220px;
+  background: #111827;
+  border: 1px solid rgba(255,255,255,0.06);
+  border-radius: 12px;
+  display: flex;
+  flex-direction: column;
+  padding: 0;
+  flex-shrink: 0;
+}
+
+.sidebar-header {
+  padding: 20px 16px;
+  border-bottom: 1px solid rgba(255,255,255,0.06);
+}
+
+.logo {
+  font-size: 18px;
+  font-weight: 700;
+  color: #f9fafb;
+  letter-spacing: 0.5px;
+}
+
+.nav {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 12px 8px;
+  flex: 1;
+}
+
+.nav-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  color: #9ca3af;
+  text-decoration: none;
+  font-size: 14px;
+  font-weight: 500;
+  transition: all 0.15s ease;
+}
+
+.nav-item:hover {
+  background: rgba(255,255,255,0.06);
+  color: #e5e7eb;
+}
+
+.nav-item.active {
+  background: rgba(59,130,246,0.15);
+  color: #60a5fa;
+}
+
+.nav-item.logout {
+  margin-top: auto;
+}
+
+.nav-item.logout:hover {
+  background: rgba(239,68,68,0.1);
+  color: #f87171;
+}
+
+.icon {
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
+}
+
+.sidebar-footer {
+  padding: 8px;
+  border-top: 1px solid rgba(255,255,255,0.06);
+}
+
+.main-content {
+  flex: 1;
+  padding: 24px;
+  background: rgba(255,255,255,0.03);
+  border: 1px solid rgba(255,255,255,0.06);
+  border-radius: 12px;
+}
+
+.main-content h2 {
+  font-size: 20px;
+  font-weight: 700;
+  margin: 0 0 16px;
+}

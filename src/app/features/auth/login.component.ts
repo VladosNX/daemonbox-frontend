@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, signal } from '@angular/core';
 import { Router } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { AuthService } from '../../core/auth/auth.service';
@@ -40,6 +40,16 @@ import { AuthService } from '../../core/auth/auth.service';
       margin-bottom: 20px;
     }
 
+    .error-msg {
+      background: rgba(239,68,68,0.12);
+      border: 1px solid rgba(239,68,68,0.25);
+      color: #fca5a5;
+      padding: 10px 14px;
+      border-radius: 10px;
+      font-size: 13px;
+      margin-bottom: 12px;
+    }
+
     input {
       width: 100%;
       padding: 12px 14px;
@@ -74,6 +84,13 @@ import { AuthService } from '../../core/auth/auth.service';
       box-shadow: 0 10px 25px rgba(37,99,235,0.35);
     }
 
+    button:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+      transform: none;
+      box-shadow: none;
+    }
+
     .footer {
       margin-top: 14px;
       font-size: 11px;
@@ -99,10 +116,14 @@ import { AuthService } from '../../core/auth/auth.service';
         Raspberry Pi control system
       </div>
 
-      <input [(ngModel)]="username" placeholder="Username" />
-      <input [(ngModel)]="password" type="password" placeholder="Password" />
+      @if (error()) {
+        <div class="error-msg">{{ error() }}</div>
+      }
 
-      <button (click)="login()">Sign in</button>
+      <input [(ngModel)]="username" placeholder="Username" />
+      <input [(ngModel)]="password" type="password" placeholder="Password" (keyup.enter)="login()" />
+
+      <button (click)="login()" [disabled]="loading">Sign in</button>
 
       <div class="footer">
         Local control panel • secure session required
@@ -113,12 +134,30 @@ import { AuthService } from '../../core/auth/auth.service';
 export class LoginComponent {
   username = '';
   password = '';
+  loading = false;
+  error = signal('');
 
   constructor(private auth: AuthService, private router: Router) {}
 
   login() {
-    this.auth.login(this.username, this.password).subscribe(() => {
-      this.router.navigate(['/']);
+    this.error.set('');
+
+    if (!this.username.trim() || !this.password.trim()) {
+      this.error.set('Username and password are required');
+      return;
+    }
+
+    this.loading = true;
+
+    this.auth.login(this.username, this.password).subscribe({
+      next: () => {
+        this.loading = false;
+        this.router.navigate(['/']);
+      },
+      error: (err: any) => {
+        this.loading = false;
+        this.error.set(err?.message || 'Login failed. Check your credentials.');
+      }
     });
   }
 }
