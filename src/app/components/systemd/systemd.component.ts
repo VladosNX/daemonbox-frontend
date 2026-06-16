@@ -1,10 +1,8 @@
 import { Component, signal, computed } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { Router, RouterLink, RouterLinkActive } from '@angular/router';
 import { SystemdServiceApi } from '../../services/systemd.service';
 import { SystemdService } from '../../models/api.types';
-import { AuthService } from '../../services/auth.service';
 
 interface ServiceState {
   data: SystemdService[];
@@ -25,7 +23,7 @@ interface Feedback {
 @Component({
   selector: 'app-systemd',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterLink, RouterLinkActive],
+  imports: [CommonModule, FormsModule],
   templateUrl: './systemd.component.html',
   styleUrls: ['./systemd.component.scss'],
 })
@@ -55,8 +53,6 @@ export class SystemdComponent {
 
   constructor(
     private api: SystemdServiceApi,
-    private authService: AuthService,
-    private router: Router,
   ) {
     this.load();
   }
@@ -139,12 +135,5 @@ export class SystemdComponent {
     this.feedback.set(fb);
     if (this.feedbackTimer) clearTimeout(this.feedbackTimer);
     this.feedbackTimer = setTimeout(() => this.feedback.set(null), 5000);
-  }
-
-  // ── Auth ────────────────────────────────────────────────────
-
-  logout(): void {
-    this.authService.logout();
-    this.router.navigate(['/login']);
   }
 }

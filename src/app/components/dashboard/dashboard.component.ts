@@ -1,24 +1,20 @@
 import { Component, signal, effect, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { Router, RouterLink, RouterLinkActive } from '@angular/router';
 import { MetricsService } from '../../services/metrics.service';
 import { PowerService } from '../../services/power.service';
 import { Metrics } from '../../models/api.types';
-import { AuthService } from '../../services/auth.service';
 import { ConfirmDialogComponent } from '../confirm-dialog/confirm-dialog.component';
 
 @Component({
   selector: 'app-dashboard',
   standalone: true,
-  imports: [CommonModule, RouterLink, RouterLinkActive, ConfirmDialogComponent],
+  imports: [CommonModule, ConfirmDialogComponent],
   templateUrl: './dashboard.component.html',
   styleUrls: ['./dashboard.component.scss']
 })
 export class DashboardComponent {
   private metricsService = inject(MetricsService);
   private powerService = inject(PowerService);
-  private authService = inject(AuthService);
-  private router = inject(Router);
 
   metrics = signal<Metrics | null>(null);
 
@@ -40,11 +36,6 @@ export class DashboardComponent {
 
   bytesToGb(bytes: number) {
     return Number(bytes / 1024 / 1024 / 1024).toFixed(2);
-  }
-
-  logout() {
-    this.authService.logout();
-    this.router.navigate(['/login']);
   }
 
   confirmShutdown() {

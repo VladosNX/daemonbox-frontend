@@ -1,10 +1,8 @@
 import { Component, signal, computed } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { Router, RouterLink, RouterLinkActive } from '@angular/router';
 import { FilesystemService } from '../../services/filesystem.service';
 import { FileSystemEntry } from '../../models/api.types';
-import { AuthService } from '../../services/auth.service';
 
 interface DirState {
   path: string;
@@ -21,7 +19,7 @@ interface Feedback {
 @Component({
   selector: 'app-files',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterLink, RouterLinkActive],
+  imports: [CommonModule, FormsModule],
   templateUrl: './files.component.html',
   styleUrls: ['./files.component.scss'],
 })
@@ -84,8 +82,6 @@ export class FilesComponent {
 
   constructor(
     private fs: FilesystemService,
-    private authService: AuthService,
-    private router: Router,
   ) {
     this.loadDir('/');
   }
@@ -342,8 +338,4 @@ export class FilesComponent {
     this.feedbackTimer = setTimeout(() => this.feedback.set(null), 5000);
   }
 
-  logout(): void {
-    this.authService.logout();
-    this.router.navigate(['/login']);
-  }
 }

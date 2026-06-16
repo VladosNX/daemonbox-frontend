@@ -461,36 +461,6 @@
   animation: spin 0.8s linear infinite;
 }
 
-/* ── Scrollable main content ──────────────────────────────── */
-:host .dashboard-layout {
-  height: 100vh;
-}
-
-:host .main-content {
-  display: flex;
-  flex-direction: column;
-  height: 100%;
-  overflow-y: auto;
-  padding-right: 20px; /* keep scrollbar out from under content */
-}
-
-:host .main-content::-webkit-scrollbar {
-  width: 6px;
-}
-
-:host .main-content::-webkit-scrollbar-track {
-  background: transparent;
-}
-
-:host .main-content::-webkit-scrollbar-thumb {
-  background: rgba(255, 255, 255, 0.08);
-  border-radius: 3px;
-}
-
-:host .main-content::-webkit-scrollbar-thumb:hover {
-  background: rgba(255, 255, 255, 0.14);
-}
-
 /* ── Mobile ───────────────────────────────────────────────── */
 @media (max-width: 768px) {
   .service-card {
