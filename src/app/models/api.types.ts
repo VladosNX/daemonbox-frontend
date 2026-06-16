@@ -67,3 +67,35 @@ export interface Metrics {
   disk: DiskMetrics;
   temperature: TemperatureMetrics;
 }
+
+// ─── Filesystem ────────────────────────────────────────────────
+export interface FileSystemEntry {
+  name: string;
+  path: string;
+  is_dir: boolean;
+  size: number;
+  mode: string;
+  mod_time: string;
+}
+
+export interface FsListData {
+  path: string;
+  entries: FileSystemEntry[];
+  count: number;
+}
+
+export interface FsReadData {
+  path: string;
+  content: string;
+}
+
+export interface FsActionResult {
+  path: string;
+  status: string;
+}
+
+export interface FsRenameData {
+  old_path: string;
+  new_path: string;
+  status: string;
+}

@@ -17,6 +17,8 @@ tags:
     description: Systemd service management
   - name: Power
     description: System power control
+  - name: Filesystem
+    description: Sandboxed filesystem operations with path validation
   - name: Metrics
     description: System performance metrics
 
@@ -321,6 +323,80 @@ paths:
         '500':
           $ref: '#/components/responses/SystemdError'
 
+  /systemd/services/{name}/status:
+    get:
+      tags:
+        - Systemd
+      summary: Get detailed service status
+      description: Returns detailed status information for a specific systemd service
+      operationId: systemd_service_status
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: name
+          in: path
+          required: true
+          description: Service name (alphanumeric, @, ., _, -)
+          schema:
+            type: string
+            pattern: '^[a-zA-Z0-9@._\-]+$'
+          example: nginx.service
+      responses:
+        '200':
+          description: Service status details
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/SuccessResponse'
+                  - type: object
+                    properties:
+                      data:
+                        $ref: '#/components/schemas/ServiceDetail'
+        '400':
+          $ref: '#/components/responses/InvalidServiceNameError'
+        '401':
+          $ref: '#/components/responses/UnauthorizedError'
+        '500':
+          $ref: '#/components/responses/SystemdError'
+
+  /systemd/services/{name}/logs:
+    get:
+      tags:
+        - Systemd
+      summary: Get service logs
+      description: Returns recent journal logs for a specific systemd service
+      operationId: systemd_service_logs
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: name
+          in: path
+          required: true
+          description: Service name (alphanumeric, @, ., _, -)
+          schema:
+            type: string
+            pattern: '^[a-zA-Z0-9@._\-]+$'
+          example: nginx.service
+      responses:
+        '200':
+          description: Service logs
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/SuccessResponse'
+                  - type: object
+                    properties:
+                      data:
+                        $ref: '#/components/schemas/ServiceLogs'
+        '400':
+          $ref: '#/components/responses/InvalidServiceNameError'
+        '401':
+          $ref: '#/components/responses/UnauthorizedError'
+        '500':
+          $ref: '#/components/responses/SystemdError'
+
   /power/shutdown:
     post:
       tags:
@@ -381,6 +457,62 @@ paths:
         '500':
           $ref: '#/components/responses/PowerError'
 
+  /power/shutdown/cancel:
+    post:
+      tags:
+        - Power
+      summary: Cancel pending shutdown
+      description: Cancels any pending system shutdown
+      operationId: power_shutdown_cancel
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          description: Shutdown cancelled successfully
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/SuccessResponse'
+                  - type: object
+                    properties:
+                      data:
+                        type: object
+                        properties:
+                          action:
+                            type: string
+                            example: shutdown cancelled
+        '401':
+          $ref: '#/components/responses/UnauthorizedError'
+        '500':
+          $ref: '#/components/responses/PowerError'
+
+  /power/uptime:
+    get:
+      tags:
+        - Power
+      summary: Get system uptime
+      description: Returns system uptime information including boot time
+      operationId: power_uptime
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          description: System uptime information
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/SuccessResponse'
+                  - type: object
+                    properties:
+                      data:
+                        $ref: '#/components/schemas/UptimeInfo'
+        '401':
+          $ref: '#/components/responses/UnauthorizedError'
+        '500':
+          $ref: '#/components/responses/PowerError'
+
   /metrics:
     get:
       tags:
@@ -406,6 +538,325 @@ paths:
           $ref: '#/components/responses/UnauthorizedError'
         '500':
           $ref: '#/components/responses/InternalError'
+
+  /fs/list:
+    get:
+      tags:
+        - Filesystem
+      summary: List directory contents
+      description: Returns the contents of a directory within allowed paths
+      operationId: fs_list
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: path
+          in: query
+          required: false
+          description: "Directory path to list (default: \"/\")"
+          schema:
+            type: string
+            default: "/"
+          example: "/var/log"
+      responses:
+        '200':
+          description: Directory contents
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/SuccessResponse'
+                  - type: object
+                    properties:
+                      data:
+                        type: object
+                        properties:
+                          path:
+                            type: string
+                            example: "/var/log"
+                          entries:
+                            type: array
+                            items:
+                              $ref: '#/components/schemas/FileSystemEntry'
+                          count:
+                            type: integer
+                            example: 42
+        '400':
+          $ref: '#/components/responses/ValidationError'
+        '401':
+          $ref: '#/components/responses/UnauthorizedError'
+        '500':
+          $ref: '#/components/responses/FileSystemError'
+
+  /fs/read:
+    get:
+      tags:
+        - Filesystem
+      summary: Read file contents
+      description: Reads and returns the contents of a file within allowed paths
+      operationId: fs_read
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: path
+          in: query
+          required: true
+          description: File path to read
+          schema:
+            type: string
+          example: "/etc/hostname"
+      responses:
+        '200':
+          description: File contents
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/SuccessResponse'
+                  - type: object
+                    properties:
+                      data:
+                        type: object
+                        properties:
+                          path:
+                            type: string
+                            example: "/etc/hostname"
+                          content:
+                            type: string
+                            example: "my-server\n"
+        '400':
+          $ref: '#/components/responses/ValidationError'
+        '401':
+          $ref: '#/components/responses/UnauthorizedError'
+        '500':
+          $ref: '#/components/responses/FileSystemError'
+
+  /fs/write:
+    post:
+      tags:
+        - Filesystem
+      summary: Write file contents
+      description: Writes content to a file within allowed paths (creates parent directories as needed)
+      operationId: fs_write
+      security:
+        - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - path
+                - content
+              properties:
+                path:
+                  type: string
+                  description: File path to write
+                  example: "/var/log/app.log"
+                content:
+                  type: string
+                  description: Content to write to the file
+                  example: "Log entry 2024-01-01 12:00:00\n"
+      responses:
+        '200':
+          description: File written successfully
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/SuccessResponse'
+                  - type: object
+                    properties:
+                      data:
+                        $ref: '#/components/schemas/FileSystemActionResult'
+        '400':
+          $ref: '#/components/responses/ValidationError'
+        '401':
+          $ref: '#/components/responses/UnauthorizedError'
+        '500':
+          $ref: '#/components/responses/FileSystemError'
+
+  /fs/create-file:
+    post:
+      tags:
+        - Filesystem
+      summary: Create an empty file
+      description: Creates an empty file within allowed paths
+      operationId: fs_create_file
+      security:
+        - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - path
+              properties:
+                path:
+                  type: string
+                  description: File path to create
+                  example: "/tmp/empty-file.txt"
+      responses:
+        '200':
+          description: File created successfully
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/SuccessResponse'
+                  - type: object
+                    properties:
+                      data:
+                        $ref: '#/components/schemas/FileSystemActionResult'
+        '400':
+          $ref: '#/components/responses/ValidationError'
+        '401':
+          $ref: '#/components/responses/UnauthorizedError'
+        '500':
+          $ref: '#/components/responses/FileSystemError'
+
+  /fs/create-dir:
+    post:
+      tags:
+        - Filesystem
+      summary: Create a directory
+      description: Creates a directory (and any parent directories) within allowed paths
+      operationId: fs_create_dir
+      security:
+        - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - path
+              properties:
+                path:
+                  type: string
+                  description: Directory path to create
+                  example: "/var/app/data"
+      responses:
+        '200':
+          description: Directory created successfully
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/SuccessResponse'
+                  - type: object
+                    properties:
+                      data:
+                        $ref: '#/components/schemas/FileSystemActionResult'
+        '400':
+          $ref: '#/components/responses/ValidationError'
+        '401':
+          $ref: '#/components/responses/UnauthorizedError'
+        '500':
+          $ref: '#/components/responses/FileSystemError'
+
+  /fs/delete:
+    post:
+      tags:
+        - Filesystem
+      summary: Delete a file or directory
+      description: Deletes a file or directory (recursively) within allowed paths
+      operationId: fs_delete
+      security:
+        - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - path
+              properties:
+                path:
+                  type: string
+                  description: Path to delete (file or directory)
+                  example: "/tmp/old-file.txt"
+      responses:
+        '200':
+          description: Path deleted successfully
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/SuccessResponse'
+                  - type: object
+                    properties:
+                      data:
+                        $ref: '#/components/schemas/FileSystemActionResult'
+        '400':
+          $ref: '#/components/responses/ValidationError'
+        '401':
+          $ref: '#/components/responses/UnauthorizedError'
+        '500':
+          $ref: '#/components/responses/FileSystemError'
+
+  /fs/rename:
+    post:
+      tags:
+        - Filesystem
+      summary: Rename or move a file/directory
+      description: Renames or moves a file or directory within allowed paths
+      operationId: fs_rename
+      security:
+        - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - old_path
+                - new_path
+              properties:
+                old_path:
+                  type: string
+                  description: Current file/directory path
+                  example: "/tmp/old-name.txt"
+                new_path:
+                  type: string
+                  description: New file/directory path
+                  example: "/tmp/new-name.txt"
+      responses:
+        '200':
+          description: Path renamed successfully
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/SuccessResponse'
+                  - type: object
+                    properties:
+                      data:
+                        type: object
+                        properties:
+                          old_path:
+                            type: string
+                            description: Original path
+                            example: "/tmp/old-name.txt"
+                          new_path:
+                            type: string
+                            description: New path
+                            example: "/tmp/new-name.txt"
+                          status:
+                            type: string
+                            description: Result status
+                            example: "renamed"
+        '400':
+          $ref: '#/components/responses/ValidationError'
+        '401':
+          $ref: '#/components/responses/UnauthorizedError'
+        '500':
+          $ref: '#/components/responses/FileSystemError'
 
 components:
   securitySchemes:
@@ -639,6 +1090,127 @@ components:
               description: Human-readable error message
               example: Invalid username or password
 
+    FileSystemEntry:
+      type: object
+      properties:
+        name:
+          type: string
+          description: File/directory name
+          example: "app.log"
+        path:
+          type: string
+          description: Full path
+          example: "/var/log/app.log"
+        is_dir:
+          type: boolean
+          description: Whether the entry is a directory
+          example: false
+        size:
+          type: integer
+          format: int64
+          description: File size in bytes
+          example: 1024
+        mode:
+          type: string
+          description: File permissions (symbolic)
+          example: "-rw-r--r--"
+        mod_time:
+          type: string
+          format: date-time
+          description: Last modification time
+          example: "2024-01-01T12:00:00Z"
+
+    FileSystemActionResult:
+      type: object
+      properties:
+        path:
+          type: string
+          description: File or directory path
+          example: "/tmp/example.txt"
+        status:
+          type: string
+          description: Result status of the filesystem operation
+          example: "created"
+
+    ServiceDetail:
+      type: object
+      properties:
+        name:
+          type: string
+          description: Service unit name
+          example: "nginx.service"
+        description:
+          type: string
+          description: Service description
+          example: "A high performance web server and a reverse proxy server"
+        load_state:
+          type: string
+          description: Load state
+          example: "loaded"
+        active_state:
+          type: string
+          description: Active state
+          example: "active"
+        sub_state:
+          type: string
+          description: Sub state
+          example: "running"
+        unit:
+          type: string
+          description: Unit file name
+          example: "nginx.service"
+        pid:
+          type: string
+          description: PID file path
+          example: "/run/nginx.pid"
+        main_pid:
+          type: string
+          description: Main process PID
+          example: "1234"
+        memory_current:
+          type: string
+          description: Current memory usage
+          example: "12.5M"
+        uptime:
+          type: string
+          description: Service uptime timestamp
+          example: "Mon 2024-01-01 12:00:00 UTC"
+
+    ServiceLogs:
+      type: object
+      properties:
+        service:
+          type: string
+          description: Service name
+          example: "nginx"
+        logs:
+          type: string
+          description: Recent journal log output
+          example: "2024-01-01 12:00:00 nginx[1234]: Starting nginx..."
+
+    UptimeInfo:
+      type: object
+      properties:
+        uptime_seconds:
+          type: number
+          format: float
+          description: System uptime in seconds
+          example: 86400.5
+        uptime_human:
+          type: string
+          description: Human-readable uptime string
+          example: "1d 0h 0m 0s"
+        current_time:
+          type: string
+          format: date-time
+          description: Current system time
+          example: "2024-01-01T12:00:00Z"
+        boot_time:
+          type: string
+          format: date-time
+          description: System boot time
+          example: "2023-12-31T12:00:00Z"
+
   responses:
     UnauthorizedError:
       description: Authentication required or invalid credentials
@@ -771,6 +1343,28 @@ components:
             error:
               code: INTERNAL_ERROR
               message: An unexpected error occurred
+
+    FileSystemError:
+      description: Filesystem operation failed
+      content:
+        application/json:
+          schema:
+            allOf:
+              - $ref: '#/components/schemas/ErrorResponse'
+              - type: object
+                properties:
+                  error:
+                    type: object
+                    properties:
+                      code:
+                        example: FILESYSTEM_ERROR
+                      message:
+                        example: Filesystem operation failed
+          example:
+            success: false
+            error:
+              code: FILESYSTEM_ERROR
+              message: Filesystem operation failed
 
 security:
   - BearerAuth: []
