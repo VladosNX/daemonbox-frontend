@@ -114,14 +114,14 @@
 }
 
 .crumb-link {
-  color: #60a5fa;
+  color: #aab1f7;
   cursor: pointer;
   font-weight: 500;
   transition: color 0.12s;
 }
 
 .crumb-link:hover {
-  color: #93c5fd;
+  color: #c7cbfa;
   text-decoration: underline;
 }
 
@@ -183,8 +183,8 @@
 }
 
 .search-input:focus {
-  border-color: rgba(59, 130, 246, 0.4);
-  box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.15);
+  border-color: rgba(108, 117, 230, 0.4);
+  box-shadow: 0 0 0 2px rgba(108, 117, 230, 0.15);
 }
 
 .search-clear {
@@ -510,13 +510,13 @@
 }
 
 .modal-btn-primary {
-  background: #2563eb;
-  border-color: #2563eb;
+  background: #5b63c4;
+  border-color: #5b63c4;
   color: #fff;
 }
 
 .modal-btn-primary:hover {
-  background: #1d4ed8;
+  background: #4f57b3;
 }
 
 .modal-close-btn {
@@ -559,8 +559,8 @@
 }
 
 .modal-input:focus {
-  border-color: rgba(59, 130, 246, 0.4);
-  box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.15);
+  border-color: rgba(108, 117, 230, 0.4);
+  box-shadow: 0 0 0 2px rgba(108, 117, 230, 0.15);
 }
 
 .modal-hint {
@@ -607,13 +607,13 @@
 }
 
 .modal-footer .btn-primary {
-  background: #2563eb;
+  background: #5b63c4;
   color: #fff;
-  border-color: #2563eb;
+  border-color: #5b63c4;
 }
 
 .modal-footer .btn-primary:hover {
-  background: #1d4ed8;
+  background: #4f57b3;
 }
 
 .modal-footer .btn-primary:disabled {
@@ -667,8 +667,8 @@
 }
 
 .file-editor:focus {
-  border-color: rgba(59, 130, 246, 0.4);
-  box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.15);
+  border-color: rgba(108, 117, 230, 0.4);
+  box-shadow: 0 0 0 2px rgba(108, 117, 230, 0.15);
 }
 
 /* ── Delete warning ──────────────────────────────────────── */

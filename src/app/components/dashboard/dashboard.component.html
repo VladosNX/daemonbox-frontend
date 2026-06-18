@@ -1,41 +1,88 @@
-<h2>System Dashboard</h2>
+<h2 class="page-title">
+  System overview
+  @if (metrics()) {
+    <span class="live"><span class="live-dot"></span>live</span>
+  }
+</h2>
 
 @if (!metrics()) {
-  <div class="card">
-    Loading metrics...
+  <div class="grid">
+    @for (_ of [1,2,3,4]; track $index) {
+      <div class="card metric skeleton">
+        <div class="metric-head">
+          <span class="sk sk-label"></span>
+          <span class="sk sk-pct"></span>
+        </div>
+        <div class="bar"><span class="bar-fill"></span></div>
+        <span class="sk sk-sub"></span>
+      </div>
+    }
   </div>
 } @else {
       <div class="grid">
 
-        <div class="card">
-          <div>CPU</div>
-          <div class="value">{{ metrics()!.cpu.usagePercent }}%</div>
-          <div class="sub-value">Load: {{ metrics()!.cpu.loadAverage['1'] }} / {{ metrics()!.cpu.loadAverage['5'] }} / {{ metrics()!.cpu.loadAverage['15'] }}</div>
-        </div>
-
-        <div class="card">
-          <div>RAM</div>
-          <div class="value">{{ bytesToGb(metrics()!.memory.usedBytes) }} / {{ bytesToGb(metrics()!.memory.totalBytes) }} GB ({{ metrics()!.memory.usagePercent }}%)</div>
-        </div>
-
-        <div class="card">
-          <div>Disk</div>
-          <div class="value">{{ bytesToGb(metrics()!.disk.usedBytes) }} / {{ bytesToGb(metrics()!.disk.totalBytes) }} GB ({{ metrics()!.disk.usagePercent }}%)</div>
-          <div class="sub-value">{{ metrics()!.disk.mountPoint }}</div>
-        </div>
-
-        <div class="card">
-          <div>Temperature</div>
-          <div class="value" [class.hot]="(metrics()!.temperature.celsius ?? 0) > 70">
-            {{ metrics()!.temperature.celsius ?? 'N/A' }}&deg;C
+        <div class="card metric">
+          <div class="metric-head">
+            <span class="metric-label">CPU</span>
+            <span class="metric-pct mono">{{ metrics()!.cpu.usagePercent }}%</span>
           </div>
-          <div class="sub-value" *ngIf="metrics()!.temperature.source">Source: {{ metrics()!.temperature.source }}</div>
+          <div class="bar">
+            <span class="bar-fill"
+              [class.warn]="metrics()!.cpu.usagePercent >= 70"
+              [class.crit]="metrics()!.cpu.usagePercent >= 90"
+              [style.width.%]="metrics()!.cpu.usagePercent"></span>
+          </div>
+          <div class="sub-value">load {{ metrics()!.cpu.loadAverage['1'] }} · {{ metrics()!.cpu.loadAverage['5'] }} · {{ metrics()!.cpu.loadAverage['15'] }}</div>
+        </div>
+
+        <div class="card metric">
+          <div class="metric-head">
+            <span class="metric-label">Memory</span>
+            <span class="metric-pct mono">{{ metrics()!.memory.usagePercent }}%</span>
+          </div>
+          <div class="bar">
+            <span class="bar-fill"
+              [class.warn]="metrics()!.memory.usagePercent >= 75"
+              [class.crit]="metrics()!.memory.usagePercent >= 90"
+              [style.width.%]="metrics()!.memory.usagePercent"></span>
+          </div>
+          <div class="sub-value mono">{{ bytesToGb(metrics()!.memory.usedBytes) }} / {{ bytesToGb(metrics()!.memory.totalBytes) }} GB</div>
+        </div>
+
+        <div class="card metric">
+          <div class="metric-head">
+            <span class="metric-label">Disk</span>
+            <span class="metric-pct mono">{{ metrics()!.disk.usagePercent }}%</span>
+          </div>
+          <div class="bar">
+            <span class="bar-fill"
+              [class.warn]="metrics()!.disk.usagePercent >= 80"
+              [class.crit]="metrics()!.disk.usagePercent >= 92"
+              [style.width.%]="metrics()!.disk.usagePercent"></span>
+          </div>
+          <div class="sub-value mono">{{ bytesToGb(metrics()!.disk.usedBytes) }} / {{ bytesToGb(metrics()!.disk.totalBytes) }} GB · {{ metrics()!.disk.mountPoint }}</div>
+        </div>
+
+        <div class="card metric">
+          <div class="metric-head">
+            <span class="metric-label">Temperature</span>
+            <span class="metric-pct mono" [class.hot]="(metrics()!.temperature.celsius ?? 0) > 70">
+              {{ metrics()!.temperature.celsius ?? 'N/A' }}&deg;C
+            </span>
+          </div>
+          <div class="bar">
+            <span class="bar-fill"
+              [class.warn]="(metrics()!.temperature.celsius ?? 0) >= 60"
+              [class.crit]="(metrics()!.temperature.celsius ?? 0) >= 75"
+              [style.width.%]="metrics()!.temperature.celsius ?? 0"></span>
+          </div>
+          <div class="sub-value" *ngIf="metrics()!.temperature.source">source: {{ metrics()!.temperature.source }}</div>
         </div>
 
       </div>
     }
 
-    <h3 class="section-title">Power Control</h3>
+    <h3 class="section-title">Power control</h3>
     <div class="power-actions">
       <div class="action-card shutdown" (click)="confirmShutdown()">
         <svg class="action-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
